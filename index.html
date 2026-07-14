@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Car List | 사내 업무 차량 주차 현황</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <h1 class="logo">🚗 Car List</h1>
+      <p class="subtitle">사내 업무 차량 주차 현황 &amp; 예약</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 범례 -->
+    <section class="legend">
+      <span class="legend-item"><i class="dot available"></i> 운행가능</span>
+      <span class="legend-item"><i class="dot in-use"></i> 사용중</span>
+      <span class="legend-item"><i class="dot maintenance"></i> 정비중</span>
+    </section>
+
+    <!-- 층 탭 -->
+    <section class="floor-tabs" role="tablist" aria-label="주차장 층 선택">
+      <button class="floor-tab active" data-floor="지하1층" role="tab" aria-selected="true">지하1층</button>
+      <button class="floor-tab" data-floor="지하2층" role="tab" aria-selected="false">지하2층</button>
+    </section>
+
+    <!-- 평면도 -->
+    <section class="floorplan-wrap">
+      <div id="floorplan-B1" class="floorplan active" data-floor="지하1층">
+        <div class="floorplan-header">
+          <span class="p-icon">P</span>
+          <span class="floor-name">지하1층 주차장</span>
+        </div>
+        <div class="slots-row top-row" id="slots-B1-top"></div>
+        <div class="drive-lane">
+          <span class="lane-arrow">↕</span>
+          <span class="lane-label">차량 통로</span>
+          <span class="lane-arrow">↕</span>
+        </div>
+        <div class="slots-row bottom-row" id="slots-B1-bottom"></div>
+        <div class="entrance-marker entrance-in">
+          <span>▲ 입구</span>
+        </div>
+        <div class="entrance-marker entrance-out">
+          <span>▼ 출구</span>
+        </div>
+      </div>
+
+      <div id="floorplan-B2" class="floorplan" data-floor="지하2층">
+        <div class="floorplan-header">
+          <span class="p-icon">P</span>
+          <span class="floor-name">지하2층 주차장</span>
+        </div>
+        <div class="slots-row top-row" id="slots-B2-top"></div>
+        <div class="drive-lane">
+          <span class="lane-arrow">↕</span>
+          <span class="lane-label">차량 통로</span>
+          <span class="lane-arrow">↕</span>
+        </div>
+        <div class="slots-row bottom-row" id="slots-B2-bottom"></div>
+        <div class="entrance-marker entrance-in">
+          <span>▲ 입구</span>
+        </div>
+        <div class="entrance-marker entrance-out">
+          <span>▼ 출구</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 예약 현황 목록 -->
+    <section class="reservation-list-section">
+      <div class="section-header">
+        <h2>예약 현황</h2>
+        <input type="text" id="search-input" placeholder="예약자 이름으로 검색" class="search-input" />
+      </div>
+      <div class="table-scroll">
+        <table class="reservation-table">
+          <thead>
+            <tr>
+              <th>예약번호</th>
+              <th>차량번호</th>
+              <th>예약자</th>
+              <th>부서</th>
+              <th>목적</th>
+              <th>출발 ~ 반납예정</th>
+              <th>상태</th>
+              <th>액션</th>
+            </tr>
+          </thead>
+          <tbody id="reservation-tbody">
+            <tr><td colspan="8" class="empty-row">불러오는 중...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <p>&copy; 2026 Car List. 사내 업무 차량 예약 시스템</p>
+  </footer>
+
+  <!-- 예약 모달 -->
+  <div id="modal-overlay" class="modal-overlay hidden">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <button class="modal-close" id="modal-close-btn" aria-label="닫기">&times;</button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- 토스트 알림 -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
