@@ -1,0 +1,30 @@
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2b3a55" />
+      <stop offset="100%" stop-color="#161e2f" />
+    </linearGradient>
+    <radialGradient id="glow" cx="28%" cy="20%" r="55%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.18" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <rect width="512" height="512" rx="112" ry="112" fill="url(#bg)" />
+  <rect width="512" height="512" rx="112" ry="112" fill="url(#glow)" />
+
+  <!-- P : parking sign letterform -->
+  <line x1="205" y1="150" x2="205" y2="372" stroke="#f5f8ff" stroke-width="48" stroke-linecap="round" />
+  <path d="M 205 148 A 68 68 0 1 1 205 284" fill="none" stroke="#f5f8ff" stroke-width="48" stroke-linecap="round" />
+
+  <!-- available-spot indicator dot inside the bowl -->
+  <circle cx="243" cy="216" r="17" fill="#2ecc71" />
+
+  <!-- minimal car silhouette accent, bottom-right -->
+  <g transform="translate(300,318)">
+    <rect x="0" y="26" width="150" height="54" rx="20" fill="#3d7bfd" />
+    <path d="M20 26 Q35 -6 75 -6 Q115 -6 130 26 Z" fill="#3d7bfd" />
+    <circle cx="34" cy="82" r="18" fill="#161e2f" stroke="#f5f8ff" stroke-width="6" />
+    <circle cx="116" cy="82" r="18" fill="#161e2f" stroke="#f5f8ff" stroke-width="6" />
+  </g>
+</svg>

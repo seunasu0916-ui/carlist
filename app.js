@@ -25,6 +25,11 @@ const modalCloseBtn = document.getElementById('modal-close-btn');
 const reservationTbody = document.getElementById('reservation-tbody');
 const searchInput = document.getElementById('search-input');
 const toastEl = document.getElementById('toast');
+const offlineBanner = document.getElementById('offline-banner');
+const installBanner = document.getElementById('install-banner');
+const installBannerText = document.getElementById('install-banner-text');
+const installBannerBtn = document.getElementById('install-banner-btn');
+const installBannerClose = document.getElementById('install-banner-close');
 
 // ==================== 유틸 ====================
 function formatDateTime(isoString) {
@@ -442,6 +447,14 @@ async function loadAllData() {
     reservations = reservationData || [];
   }
 
+  // 오프라인 상태이거나 두 요청 중 하나라도 실패했으면(서비스워커가 캐시된 마지막 응답을 반환했을 가능성 포함)
+  // "오프라인 · 마지막 데이터 표시" 배너를 보여준다. 둘 다 정상이면 배너를 숨긴다.
+  if (!navigator.onLine || vehicleError || reservationError) {
+    showOfflineBanner();
+  } else {
+    hideOfflineBanner();
+  }
+
   renderFloorplan();
   renderReservationTable();
 }
@@ -459,8 +472,136 @@ function subscribeRealtime() {
     .subscribe();
 }
 
+// ==================== 오프라인 배너 ====================
+function showOfflineBanner() {
+  if (offlineBanner) offlineBanner.classList.remove('hidden');
+}
+
+function hideOfflineBanner() {
+  if (offlineBanner) offlineBanner.classList.add('hidden');
+}
+
+window.addEventListener('online', () => {
+  hideOfflineBanner();
+  loadAllData();
+});
+
+window.addEventListener('offline', () => {
+  showOfflineBanner();
+});
+
+// ==================== 서비스워커 등록 (오프라인 지원) ====================
+function registerServiceWorker() {
+  if (!('serviceWorker' in navigator)) return;
+  try {
+    navigator.serviceWorker.register('./sw.js').catch((err) => {
+      console.error('서비스워커 등록 실패:', err);
+    });
+  } catch (err) {
+    console.error('서비스워커 등록 중 오류:', err);
+  }
+}
+
+// ==================== "홈 화면에 추가" 설치 배너 ====================
+const INSTALL_BANNER_DISMISSED_KEY = 'carlist_install_banner_dismissed';
+let deferredInstallPrompt = null;
+
+function isStandaloneMode() {
+  const mqStandalone = window.matchMedia && window.matchMedia('(display-mode: standalone)').matches;
+  const iosStandalone = window.navigator.standalone === true;
+  return Boolean(mqStandalone || iosStandalone);
+}
+
+function isIosSafari() {
+  const ua = window.navigator.userAgent || '';
+  const isIos = /iphone|ipad|ipod/i.test(ua);
+  const isSafari = /safari/i.test(ua) && !/crios|fxios|edgios|opios/i.test(ua);
+  return isIos && isSafari;
+}
+
+function isInstallBannerDismissed() {
+  try {
+    return localStorage.getItem(INSTALL_BANNER_DISMISSED_KEY) === '1';
+  } catch (err) {
+    return false;
+  }
+}
+
+function dismissInstallBanner() {
+  try {
+    localStorage.setItem(INSTALL_BANNER_DISMISSED_KEY, '1');
+  } catch (err) {
+    // localStorage 접근 불가 시 무시(배너는 이번 세션에서만 다시 안 뜨도록 DOM 상태로 처리)
+  }
+  hideInstallBanner();
+}
+
+function hideInstallBanner() {
+  if (installBanner) installBanner.classList.add('hidden');
+  document.body.classList.remove('install-banner-visible');
+}
+
+function showInstallBanner({ withInstallButton }) {
+  if (!installBanner) return;
+  if (isStandaloneMode() || isInstallBannerDismissed()) return;
+
+  if (withInstallButton) {
+    installBannerText.textContent = '홈 화면에 추가하고 더 빠르게 이용해보세요';
+    installBannerBtn.classList.remove('hidden');
+  } else {
+    installBannerText.textContent = 'Safari 하단 공유 버튼을 누르고 \'홈 화면에 추가\'를 선택하세요';
+    installBannerBtn.classList.add('hidden');
+  }
+
+  installBanner.classList.remove('hidden');
+  document.body.classList.add('install-banner-visible');
+}
+
+function initInstallBanner() {
+  if (!installBanner) return;
+  if (isStandaloneMode() || isInstallBannerDismissed()) return;
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    showInstallBanner({ withInstallButton: true });
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    dismissInstallBanner();
+  });
+
+  // beforeinstallprompt를 지원하지 않는 iOS Safari는 안내 문구만 노출
+  if (isIosSafari()) {
+    showInstallBanner({ withInstallButton: false });
+  }
+
+  installBannerBtn.addEventListener('click', async () => {
+    if (!deferredInstallPrompt) return;
+    installBannerBtn.disabled = true;
+    deferredInstallPrompt.prompt();
+    try {
+      await deferredInstallPrompt.userChoice;
+    } finally {
+      deferredInstallPrompt = null;
+      hideInstallBanner();
+      installBannerBtn.disabled = false;
+    }
+  });
+
+  installBannerClose.addEventListener('click', () => {
+    dismissInstallBanner();
+  });
+}
+
 // ==================== 초기화 ====================
 async function init() {
+  if (!navigator.onLine) {
+    showOfflineBanner();
+  }
+  registerServiceWorker();
+  initInstallBanner();
   await loadAllData();
   subscribeRealtime();
   // 예약 시작/종료 시각 도래에 따라 슬롯 상태가 바뀔 수 있으므로 주기적으로 다시 계산해서 렌더링

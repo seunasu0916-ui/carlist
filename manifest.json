@@ -1,0 +1,16 @@
+{
+  "name": "Car List — 사내 차량 주차 예약",
+  "short_name": "Car List",
+  "description": "사내 업무 차량 20대의 주차 현황을 평면도로 보고 빈 자리를 눌러 바로 예약하는 앱",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f6f9",
+  "theme_color": "#2b3a55",
+  "orientation": "portrait-primary",
+  "icons": [
+    { "src": "assets/icon/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

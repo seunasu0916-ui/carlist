@@ -19,12 +19,20 @@
   box-sizing: border-box;
 }
 
+html {
+  /* 좁은 화면에서 자식 요소가 실수로 뷰포트보다 넓어지더라도 body 레벨 가로 스크롤이 생기지 않도록 방지 */
+  overflow-x: hidden;
+}
+
 body {
   margin: 0;
   font-family: "Apple SD Gothic Neo", "Malgun Gothic", -apple-system, BlinkMacSystemFont, sans-serif;
   background: var(--color-bg);
   color: #222;
   line-height: 1.5;
+  overflow-x: hidden;
+  /* 하단 고정 설치 배너가 콘텐츠를 가리지 않도록 여백 확보(배너 없을 때는 최소 여백) */
+  padding-bottom: env(safe-area-inset-bottom, 0);
 }
 
 .container {
@@ -91,7 +99,8 @@ body {
 }
 
 .floor-tab {
-  padding: 10px 22px;
+  padding: 12px 22px;
+  min-height: 44px;
   border: 2px solid var(--color-primary);
   background: #fff;
   color: var(--color-primary);
@@ -99,6 +108,7 @@ body {
   font-size: 0.95rem;
   font-weight: 600;
   cursor: pointer;
+  white-space: nowrap;
   transition: all 0.15s ease;
 }
 
@@ -198,6 +208,7 @@ body {
 .slot {
   position: relative;
   min-height: 118px;
+  min-width: 0; /* grid item이 내용물 때문에 폭이 넘치는 것을 방지 */
   background: #fff;
   border: 2px solid #9aa4b2;
   border-left: 3px dashed #ffffff;
@@ -211,6 +222,7 @@ body {
   gap: 4px;
   cursor: default;
   transition: transform 0.12s ease, box-shadow 0.12s ease;
+  overflow: hidden;
 }
 
 .slot::before {
@@ -245,11 +257,19 @@ body {
   font-weight: 700;
   font-size: 0.95rem;
   margin-top: 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
 }
 
 .slot .model {
   font-size: 0.8rem;
   color: rgba(0, 0, 0, 0.6);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
 }
 
 .slot .status-badge {
@@ -344,10 +364,11 @@ body {
 }
 
 .search-input {
-  padding: 8px 14px;
+  padding: 10px 14px;
+  min-height: 44px;
   border: 1px solid var(--color-border);
   border-radius: 8px;
-  font-size: 0.9rem;
+  font-size: 16px;
   min-width: 220px;
 }
 
@@ -407,13 +428,15 @@ body {
 .badge-취소 { background: #d64545; }
 
 .action-btn {
-  padding: 6px 12px;
-  font-size: 0.78rem;
+  padding: 8px 12px;
+  min-height: 40px;
+  font-size: 0.8rem;
   font-weight: 600;
   border: none;
   border-radius: 6px;
   cursor: pointer;
   margin-right: 6px;
+  margin-bottom: 6px;
   color: #fff;
   transition: opacity 0.15s ease;
 }
@@ -435,7 +458,10 @@ body {
   align-items: center;
   justify-content: center;
   padding: 16px;
-  z-index: 100;
+  padding-top: max(16px, env(safe-area-inset-top));
+  padding-bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 300;
+  -webkit-overflow-scrolling: touch;
 }
 
 .modal-overlay.hidden {
@@ -450,14 +476,20 @@ body {
   width: 100%;
   max-height: 90vh;
   overflow-y: auto;
-  padding: 28px 24px 24px;
+  -webkit-overflow-scrolling: touch;
+  padding: 28px 20px 24px;
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
 }
 
 .modal-close {
   position: absolute;
-  top: 12px;
-  right: 14px;
+  top: 6px;
+  right: 6px;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   background: none;
   border: none;
   font-size: 1.6rem;
@@ -510,11 +542,20 @@ body {
 .form-group input,
 .form-group textarea {
   width: 100%;
-  padding: 9px 10px;
+  padding: 11px 10px;
+  min-height: 44px;
   border: 1px solid var(--color-border);
   border-radius: 8px;
-  font-size: 0.9rem;
+  /* 16px 미만이면 iOS Safari에서 포커스 시 화면이 자동으로 확대되므로 16px 이상 유지 */
+  font-size: 16px;
   font-family: inherit;
+}
+
+.form-group input[type="datetime-local"] {
+  /* 모바일에서 네이티브 datetime 피커를 다루기 편하도록 여유 있는 높이 확보 */
+  min-height: 46px;
+  appearance: none;
+  -webkit-appearance: none;
 }
 
 .form-group textarea {
@@ -534,6 +575,7 @@ body {
 .submit-btn {
   width: 100%;
   padding: 12px;
+  min-height: 48px;
   background: var(--color-accent);
   color: #fff;
   border: none;
@@ -569,16 +611,18 @@ body {
 /* ==================== 토스트 ==================== */
 .toast {
   position: fixed;
-  bottom: 24px;
+  /* 하단 설치 배너(있을 경우)와 겹치지 않도록 safe-area + 배너 높이만큼 여유를 둔다 */
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
   left: 50%;
   transform: translateX(-50%);
+  max-width: calc(100vw - 32px);
   background: #2b3a55;
   color: #fff;
   padding: 12px 22px;
   border-radius: 10px;
   font-size: 0.9rem;
   box-shadow: var(--shadow);
-  z-index: 200;
+  z-index: 250;
   transition: opacity 0.2s ease;
 }
 
@@ -596,6 +640,108 @@ body {
   padding: 18px;
   color: #999;
   font-size: 0.8rem;
+}
+
+/* ==================== 오프라인 안내 배너 ==================== */
+.offline-banner {
+  position: sticky;
+  top: 0;
+  z-index: 150;
+  background: #6b7075;
+  color: #fff;
+  text-align: center;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 8px 12px;
+  padding-top: max(8px, env(safe-area-inset-top));
+}
+
+.offline-banner.hidden {
+  display: none;
+}
+
+/* ==================== 홈 화면에 추가 설치 배너 ==================== */
+.install-banner {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--color-primary);
+  color: #fff;
+  padding: 14px 16px;
+  border-radius: 12px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+}
+
+.install-banner.hidden {
+  display: none;
+}
+
+.install-banner-text {
+  flex: 1;
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
+.install-banner-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.install-banner-btn {
+  min-height: 40px;
+  padding: 8px 16px;
+  border: none;
+  border-radius: 8px;
+  background: var(--color-accent);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.install-banner-btn.hidden {
+  display: none;
+}
+
+.install-banner-btn:hover {
+  background: #2f66d9;
+}
+
+.install-banner-close {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.install-banner-close:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+/* 설치 배너가 떠 있을 때 본문 하단 콘텐츠(예: 푸터)가 가려지지 않도록 여백 확보
+   (:has 미지원 브라우저를 위해 JS에서 body.install-banner-visible 클래스도 병행 적용) */
+body:has(.install-banner:not(.hidden)) .container,
+body.install-banner-visible .container {
+  padding-bottom: 96px;
 }
 
 /* ==================== 반응형 ==================== */
@@ -617,14 +763,57 @@ body {
     width: 100%;
     min-width: unset;
   }
+  .action-btn {
+    width: 100%;
+    margin-right: 0;
+  }
 }
 
 @media (max-width: 420px) {
+  .container {
+    padding: 20px 12px 60px;
+  }
+  .app-header {
+    padding: 18px 12px;
+  }
+  .logo {
+    font-size: 1.3rem;
+  }
+  .legend {
+    gap: 12px 16px;
+    font-size: 0.82rem;
+  }
+  .floor-tabs {
+    flex-wrap: wrap;
+  }
   .slots-row {
     grid-template-columns: repeat(2, 1fr);
   }
   .floor-tab {
     flex: 1;
     text-align: center;
+    padding: 12px 10px;
+  }
+  .floorplan {
+    padding: 16px 12px 46px;
+  }
+  .modal {
+    padding: 24px 16px 20px;
+    max-height: 92vh;
+  }
+  .modal h3 {
+    font-size: 1.05rem;
+    padding-right: 32px; /* 닫기 버튼과 겹치지 않도록 */
+  }
+  .section-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .install-banner {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .install-banner-actions {
+    justify-content: flex-end;
   }
 }

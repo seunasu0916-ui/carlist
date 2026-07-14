@@ -2,11 +2,23 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>Car List | 사내 업무 차량 주차 현황</title>
+<link rel="manifest" href="manifest.json" />
+<meta name="theme-color" content="#2b3a55" />
+<link rel="icon" href="assets/icon/icon-32.png" sizes="32x32" />
+<link rel="apple-touch-icon" href="assets/icon/icon-180.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="mobile-web-app-capable" content="yes" />
 <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <!-- 오프라인 안내 배너 -->
+  <div id="offline-banner" class="offline-banner hidden" role="status" aria-live="polite">
+    오프라인 상태입니다 · 마지막으로 불러온 정보를 표시합니다
+  </div>
+
   <header class="app-header">
     <div class="header-inner">
       <h1 class="logo">🚗 Car List</h1>
@@ -113,6 +125,15 @@
 
   <!-- 토스트 알림 -->
   <div id="toast" class="toast hidden"></div>
+
+  <!-- 홈 화면에 추가 설치 안내 배너 -->
+  <div id="install-banner" class="install-banner hidden">
+    <p class="install-banner-text" id="install-banner-text">홈 화면에 추가하고 더 빠르게 이용해보세요</p>
+    <div class="install-banner-actions">
+      <button id="install-banner-btn" class="install-banner-btn hidden">추가</button>
+      <button id="install-banner-close" class="install-banner-close" aria-label="닫기">&times;</button>
+    </div>
+  </div>
 
   <script type="module" src="app.js"></script>
 </body>
